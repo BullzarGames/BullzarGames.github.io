@@ -1,0 +1,223 @@
+<!doctype html>
+<html style="background-color:#06080a" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0c0f" />
+    <meta name="description" content="Browse every game in development and released by Bullzar Games." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://bullzargames.github.io/games/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Bullzar Games" />
+  <meta property="og:title" content="Games — Bullzar Games" />
+  <meta property="og:description" content="Browse every game in development and released by Bullzar Games." />
+  <meta property="og:url" content="https://bullzargames.github.io/games/" />
+  <meta property="og:image" content="https://bullzargames.github.io/images/logo-rast.jpeg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Games — Bullzar Games" />
+  <meta name="twitter:description" content="Browse every game in development and released by Bullzar Games." />
+  <meta name="twitter:image" content="https://bullzargames.github.io/images/logo-rast.jpeg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Bullzar Games",
+        "url": "https://bullzargames.github.io/",
+        "logo": "https://bullzargames.github.io/images/logo-rast.jpeg",
+        "email": "bullzar.games@proton.me"
+      },
+      {
+        "@type": "WebSite",
+        "name": "Bullzar Games",
+        "url": "https://bullzargames.github.io/",
+        "description": "Bullzar Games is an independent game studio crafting distinct worlds and original gameplay.",
+        "inLanguage": ["en","ru","fr","es","de","zh"]
+      }
+    ]
+  }
+  </script>
+    <link rel="icon" type="image/jpeg" href="/images/logo-rast.jpeg?v=mxnp92on" />
+    <title>Games — Bullzar Games</title>
+    <meta property="og:image" content="/images/logo-rast.jpeg?v=mxnp92on">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="/images/logo-rast.jpeg?v=mxnp92on">
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b21cc388a63a41fdb7a3f12f764a2267"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script type="module" crossorigin src="/assets/index-CC-ygtLh.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/isRecord-Kfmt-nk--BGze3w87.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-CpeUysUP.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Games — Bullzar Games","url":"https://bullzargames.github.io/games/","hasPart":[{"@type":"VideoGame","name":"Bao Boom","url":"https://bullzargames.github.io/games/baoboom/"}]}</script>
+</head>
+  <body style="background-color:#06080a;margin:0">
+    <div id="app"><div style="min-height:100vh;background:#06080a;color:#c9d1d9;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:2rem;box-sizing:border-box">
+  <main style="max-width:900px;margin:0 auto;padding-top:3rem">
+    <nav aria-label="Breadcrumb" style="font-family:ui-monospace,Menlo,monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 1.5rem"><a href="https://bullzargames.github.io/" style="color:#8b949e;text-decoration:none">Home</a> <span style="color:#ff6a1a;opacity:.45">/</span> <span style="color:#ffb27a">Games</span></nav>
+    <h1 style="color:#f0f3f6;font-size:clamp(2rem,5vw,3.5rem);margin:0 0 1rem">Games</h1>
+    <p style="color:#8b949e;margin:0 0 2rem">Browse every game in development and released by Bullzar Games.</p>
+    <ul style="list-style:none;padding:0;margin:0"><li style="margin:0 0 1rem">
+      <a href="https://bullzargames.github.io/games/baoboom/" style="color:#ffb27a;font-size:1.15rem;font-weight:600;text-decoration:none">Bao Boom</a>
+      <p style="margin:.35rem 0 0;color:#8b949e">Dragon Bao and the Lantern Festival</p>
+    </li></ul>
+  </main>
+</div></div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <style>
+      #snow{
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 9999;
+        pointer-events: none !important; /* clicks pass through */
+        user-select: none;
+      }
+      @media (prefers-reduced-motion: reduce){
+        #snow{ display:none !important; }
+      }
+    </style>
+    <script>
+    (function () {
+      const now = new Date();
+      const month = now.getMonth(); // 0 = Jan, 11 = Dec
+      const day = now.getDate();
+      const isSnowSeason = (month === 11 && day >= 15) || (month === 0 && day <= 15);
+
+      const canvas = document.getElementById('snow');
+      if (!canvas) return;
+      if (!isSnowSeason) {
+        canvas.remove();
+        return;
+      }
+
+      // make sure inline/canvas styles don't intercept clicks
+      canvas.style.pointerEvents = 'none';
+      canvas.style.zIndex = '9999';
+
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+
+      let w = 0, h = 0, flakes = [], lastW = 0;
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      function rnd(min, max){ return Math.random() * (max - min) + min; }
+
+      function resize() {
+        const nextW = Math.max(1, window.innerWidth);
+        const nextH = Math.max(1, window.innerHeight);
+        const widthChanged = Math.abs(nextW - lastW) > 1;
+
+        w = nextW;
+        h = nextH;
+        lastW = nextW;
+
+        canvas.width  = Math.floor(w * DPR);
+        canvas.height = Math.floor(h * DPR);
+        canvas.style.width  = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        return widthChanged;
+      }
+
+      function makeFlake(randomY) {
+        const r = rnd(0.5, 1.6);
+        return {
+          x: rnd(0, w),
+          y: randomY ? rnd(-h, h) : rnd(-20, -2),
+          r: r,
+          vx: rnd(-0.12, 0.12),
+          vy: rnd(0.42, 1.38), // ~60% of original speed
+          a: rnd(0.22, 0.7),
+          phase: rnd(0, Math.PI * 2),
+          swaySpeed: rnd(0.004, 0.012),
+          swayAmp: rnd(0.12, 0.38),
+          drift: rnd(0.15, 0.45),
+        };
+      }
+
+      function init() {
+        const count = Math.min(160, Math.floor(w / 8)); // limit by viewport
+        flakes = Array.from({ length: count }, function () { return makeFlake(true); });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.swaySpeed;
+          f.x += f.vx + Math.sin(f.phase) * f.swayAmp + Math.sin(f.phase * 0.35) * f.drift * 0.08;
+          f.y += f.vy + Math.cos(f.phase * 0.6) * 0.03;
+
+          if (f.y > h + 8) {
+            flakes[i] = makeFlake(false);
+            flakes[i].x = rnd(0, w);
+            continue;
+          }
+          if (f.x > w + 8) f.x = -8;
+          if (f.x < -8) f.x = w + 8;
+
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Prevent double-draw when rAF and timer fallback are both active.
+      let lastDraw = 0;
+      function drawFrame(now) {
+        if (document.hidden) return;
+        if (now - lastDraw < 32) return; // ~30fps cap, smooth and stable
+        lastDraw = now;
+        draw();
+      }
+
+      // 1) draw on rAF
+      let rafId = 0;
+      function rafLoop(now) {
+        drawFrame(now || performance.now());
+        rafId = requestAnimationFrame(rafLoop);
+      }
+
+      // 2) timer fallback (in case rAF is throttled unexpectedly)
+      let timerId = 0;
+      function startTimerFallback() {
+        if (timerId) return;
+        timerId = setInterval(function () { drawFrame(performance.now()); }, 40); // 25fps fallback
+      }
+      function stopTimerFallback() {
+        if (!timerId) return;
+        clearInterval(timerId);
+        timerId = 0;
+      }
+
+      resize();
+      init();
+      rafLoop(performance.now());
+      startTimerFallback();
+
+      window.addEventListener('resize', function () {
+        const widthChanged = resize();
+        // Mobile browsers can fire resize during scroll (URL bar). Don't reset flakes then.
+        if (widthChanged || flakes.length === 0) init();
+      }, { passive: true });
+
+      // pause when tab is hidden
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+          stopTimerFallback();
+        } else {
+          lastDraw = 0;
+          if (!rafId) rafLoop(performance.now());
+          startTimerFallback();
+        }
+      });
+    })();
+    </script>
+  </body>
+</html>

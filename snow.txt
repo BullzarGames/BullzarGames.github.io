@@ -1,0 +1,157 @@
+﻿<canvas id="snow" aria-hidden="true"></canvas>
+<style>
+  #snow{
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    pointer-events: none !important; /* clicks pass through */
+    user-select: none;
+  }
+  @media (prefers-reduced-motion: reduce){
+    #snow{ display:none !important; }
+  }
+</style>
+<script>
+(function () {
+  const now = new Date();
+  const month = now.getMonth(); // 0 = Jan, 11 = Dec
+  const day = now.getDate();
+  const isSnowSeason = (month === 11 && day >= 15) || (month === 0 && day <= 15);
+
+  const canvas = document.getElementById('snow');
+  if (!canvas) return;
+  if (!isSnowSeason) {
+    canvas.remove();
+    return;
+  }
+
+  // make sure inline/canvas styles don't intercept clicks
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '9999';
+
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  let w = 0, h = 0, flakes = [], lastW = 0;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function rnd(min, max){ return Math.random() * (max - min) + min; }
+
+  function resize() {
+    const nextW = Math.max(1, window.innerWidth);
+    const nextH = Math.max(1, window.innerHeight);
+    const widthChanged = Math.abs(nextW - lastW) > 1;
+
+    w = nextW;
+    h = nextH;
+    lastW = nextW;
+
+    canvas.width  = Math.floor(w * DPR);
+    canvas.height = Math.floor(h * DPR);
+    canvas.style.width  = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    return widthChanged;
+  }
+
+  function makeFlake(randomY) {
+    const r = rnd(0.5, 1.6);
+    return {
+      x: rnd(0, w),
+      y: randomY ? rnd(-h, h) : rnd(-20, -2),
+      r: r,
+      vx: rnd(-0.12, 0.12),
+      vy: rnd(0.42, 1.38), // ~60% of original speed
+      a: rnd(0.22, 0.7),
+      phase: rnd(0, Math.PI * 2),
+      swaySpeed: rnd(0.004, 0.012),
+      swayAmp: rnd(0.12, 0.38),
+      drift: rnd(0.15, 0.45),
+    };
+  }
+
+  function init() {
+    const count = Math.min(160, Math.floor(w / 8)); // limit by viewport
+    flakes = Array.from({ length: count }, function () { return makeFlake(true); });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.phase += f.swaySpeed;
+      f.x += f.vx + Math.sin(f.phase) * f.swayAmp + Math.sin(f.phase * 0.35) * f.drift * 0.08;
+      f.y += f.vy + Math.cos(f.phase * 0.6) * 0.03;
+
+      if (f.y > h + 8) {
+        flakes[i] = makeFlake(false);
+        flakes[i].x = rnd(0, w);
+        continue;
+      }
+      if (f.x > w + 8) f.x = -8;
+      if (f.x < -8) f.x = w + 8;
+
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Prevent double-draw when rAF and timer fallback are both active.
+  let lastDraw = 0;
+  function drawFrame(now) {
+    if (document.hidden) return;
+    if (now - lastDraw < 32) return; // ~30fps cap, smooth and stable
+    lastDraw = now;
+    draw();
+  }
+
+  // 1) draw on rAF
+  let rafId = 0;
+  function rafLoop(now) {
+    drawFrame(now || performance.now());
+    rafId = requestAnimationFrame(rafLoop);
+  }
+
+  // 2) timer fallback (in case rAF is throttled unexpectedly)
+  let timerId = 0;
+  function startTimerFallback() {
+    if (timerId) return;
+    timerId = setInterval(function () { drawFrame(performance.now()); }, 40); // 25fps fallback
+  }
+  function stopTimerFallback() {
+    if (!timerId) return;
+    clearInterval(timerId);
+    timerId = 0;
+  }
+
+  resize();
+  init();
+  rafLoop(performance.now());
+  startTimerFallback();
+
+  window.addEventListener('resize', function () {
+    const widthChanged = resize();
+    // Mobile browsers can fire resize during scroll (URL bar). Don't reset flakes then.
+    if (widthChanged || flakes.length === 0) init();
+  }, { passive: true });
+
+  // pause when tab is hidden
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      stopTimerFallback();
+    } else {
+      lastDraw = 0;
+      if (!rafId) rafLoop(performance.now());
+      startTimerFallback();
+    }
+  });
+})();
+</script>
